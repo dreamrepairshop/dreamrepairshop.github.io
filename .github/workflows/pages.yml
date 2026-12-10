@@ -1,0 +1,56 @@
+name: Deploy Dream Repair Shop
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Fetch and verify the frozen V4.0.4 build
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o build.zip https://github.com/tangx1219-design/DreamRepairShop/releases/download/chapter-1-v4.0.4/DreamRepairShop_WebGL.zip
+          echo '5c332511588793b9605e52d878dd963f6df8cc5e864798ddd3927dec730febb8  build.zip' | sha256sum -c -
+          unzip -q build.zip -d site
+          touch site/.nojekyll
+          (cd site && sha256sum -c ../DreamRepairShop_WebGL.sha256)
+      - name: Add the approved website and verify the game entry
+        run: |
+          set -euo pipefail
+          mv site/index.html site/play.html
+          cp Project_Website/index.html site/index.html
+          cp -R Project_Website/website site/website
+          cp site/TemplateData/favicon.ico site/favicon.ico
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("site/website/assets")
+          extensions = {".png", ".webp", ".jpg", ".jpeg", ".svg", ".avif"}
+          paths = sorted(p.relative_to(root).as_posix()
+                         for p in root.rglob("*")
+                         if p.is_file() and p.suffix.lower() in extensions)
+          Path("site/website/asset-index.json").write_text(json.dumps(paths) + "\n")
+          PY
+          sed 's/  index\.html$/  play.html/' DreamRepairShop_WebGL.sha256 > deployed-game.sha256
+          (cd site && sha256sum -c ../deployed-game.sha256)
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
