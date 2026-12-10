@@ -188,7 +188,7 @@
     }
     const text = append(el('div', 'hero-text'),
       el('p', 'hero-kicker', tr(c.hero.kicker)), title, el('p', 'chapter', tr(ui.chapter)),
-      el('p', 'hero-line', tr(c.hero.line)), el('p', 'hero-blurb', tr(c.hero.intro)),
+      el('h2', 'hero-line', tr(c.contribution.title)), el('p', 'hero-blurb', tr(c.contribution.text)),
       append(el('div', 'button-row'), link(tr(ui.play), playUrl, 'button primary'),
         link(tr(ui.explore), '#game', 'button outlined')),
       el('p', 'hero-meta', tr(c.hero.details)));
@@ -197,7 +197,8 @@
   }
   function renderAbout() {
     const inner = section('game');
-    const copy = paragraphs(append(el('div', 'copy'), el('h3', 'display', tr(c.about.title))), c.about.copy);
+    const copy = paragraphs(append(el('div', 'copy'), el('h3', 'display', tr(c.contribution.title)),
+      el('p', '', tr(c.contribution.text))), c.about.copy);
     inner.append(append(el('div', 'split about-split'), copy,
       append(el('div', 'asset-column'), figure('story'), figure('characters'))));
   }
