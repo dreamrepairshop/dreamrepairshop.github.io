@@ -187,7 +187,7 @@
       });
     }
     const text = append(el('div', 'hero-text'),
-      el('p', 'hero-kicker', tr(c.hero.kicker)), title, el('p', 'chapter', tr(ui.chapter)),
+      title, el('p', 'hero-subtitle', tr(c.hero.subtitle)), el('p', 'chapter', tr(ui.chapter)),
       el('h2', 'hero-line', tr(c.contribution.title)), el('p', 'hero-blurb', tr(c.contribution.text)),
       append(el('div', 'button-row'), link(tr(ui.play), playUrl, 'button primary'),
         link(tr(ui.explore), '#game', 'button outlined')),
@@ -210,7 +210,10 @@
         el('h4', 'strategy-name', tr(item.name)), el('p', 'strategy-term', tr(item.term)));
       return append(paragraphs(article, item.copy), figure(item.media));
     }));
-    inner.append(el('p', 'reading-note', tr(c.mindfulness.note)));
+    const theory = el('ul', 'research-implications');
+    for (const point of c.mindfulness.theory) theory.append(el('li', '', tr(point)));
+    inner.append(el('p', 'reading-note', tr(c.mindfulness.note)), figure('gameLoop'),
+      append(el('aside', 'thin-note'), el('h4', '', tr(c.mindfulness.theoryTitle)), theory));
   }
   function renderGameplay() {
     const inner = section('gameplay');
@@ -280,7 +283,7 @@
     for (const step of r.steps) flow.append(el('li', '', tr(step)));
     inner.append(append(el('div', 'research-method'),
       el('h4', '', tr(r.design)), el('p', '', tr(r.method)), el('p', '', tr(r.platform)),
-      el('h4', 'research-procedure', tr(r.procedure)), flow, el('p', '', tr(r.timing))));
+      el('h4', 'research-procedure', tr(r.procedure)), flow, el('p', '', tr(r.timing)), figure('studyProcedure')));
     inner.append(el('h4', 'research-subheading', tr(r.participants)),
       researchMetrics(r.sampleFlow), el('p', 'research-note', tr(r.sampleDetail)),
       el('h4', 'research-subheading research-findings', tr(r.findings)), el('p', 'research-note', tr(r.reviewNote)));
@@ -300,9 +303,14 @@
     const implications = el('ul', 'research-implications');
     for (const point of r.implications) implications.append(el('li', '', tr(point)));
     inner.append(append(el('aside', 'thin-note'), el('h4', '', tr(r.feedbackTitle)), el('p', '', tr(r.feedback))),
+      append(el('section', 'thin-note'), el('h4', '', tr(r.reflectionTitle)),
+        researchMetrics(r.reflectionMetrics), el('p', '', tr(r.reflectionNote))),
       append(el('aside', 'thin-note'), el('h4', '', tr(r.implicationTitle)), implications),
       append(el('aside', 'thin-note'), el('h4', '', tr(r.limitTitle)), el('p', '', tr(r.limits))),
       append(el('aside', 'thin-note'), el('h4', '', tr(r.conclusionTitle)), el('p', '', tr(r.conclusion))));
+    const future = groups(r.future, 'future-directions', ([title, copy]) =>
+      append(el('div'), el('h5', '', tr(title)), el('p', '', tr(copy))));
+    inner.append(append(el('section', 'thin-note'), el('h4', '', tr(r.futureTitle)), future));
     const references = el('ol', 'reference-list');
     for (const [citation, doi] of r.references) {
       const entry = el('li', '', citation);
@@ -321,15 +329,24 @@
     const inner = section('team');
     const team = c.team;
     const copy = append(el('div', 'copy'), el('h3', 'display', tr(team.title)), el('p', '', tr(team.intro)),
-      el('p', 'team-course', tr(project.course)), el('p', 'institution', tr(project.institution)));
+      el('p', 'team-course', project.courseCode + ' — ' + tr(project.course)), el('p', 'institution', tr(project.institution)));
     const members = groups(team.members, 'members', member => {
       const avatar = append(el('div', 'member-avatar'), el('span', 'initials', member.initials));
       avatar.setAttribute('aria-hidden', 'true');
+      const envelope = el('span', '', '✉');
+      envelope.setAttribute('aria-hidden', 'true');
+      const email = link(member.email, 'mailto:' + member.email, 'member-email');
+      email.prepend(envelope, ' ');
       return append(el('article', 'member'), avatar, el('h4', '', tr(member.name)),
-        el('p', 'member-role', tr(member.role)), contributionList(member.contributions));
+        el('p', 'member-role', tr(member.role)), email, contributionList(member.contributions));
     });
+    const details = [ui.name, project.team + ' (' + project.group + ')', project.courseCode,
+      project.course, project.instructor, project.institution, project.academicYear];
+    const courseInfo = researchMetrics(team.projectLabels.map((label, i) => [...label, details[i]]));
+    courseInfo.classList.add('project-details');
     inner.append(copy, members, append(el('div', 'joint-contributions'),
-      el('h4', '', tr(team.jointTitle)), contributionList(team.joint), el('p', 'reading-note', tr(team.summary))));
+      el('h4', '', tr(team.jointTitle)), contributionList(team.joint), el('p', 'reading-note', tr(team.summary))),
+      append(el('section', 'thin-note'), el('h4', '', tr(team.projectTitle)), courseInfo));
   }
   function videoUrl(path, version) {
     if (!path) return '';
@@ -415,7 +432,8 @@
   function renderFooter() {
     const info = append(el('div'),
       el('p', 'footer-brand', tr(ui.name) + ' — ' + project.team),
-      el('p', '', tr(c.footer.course)), el('p', '', tr(c.footer.version)));
+      el('p', '', project.courseCode + ' — ' + tr(project.course)),
+      el('p', '', project.instructor + ' · ' + tr(project.institution)), el('p', '', tr(c.footer.version)));
     const actions = append(el('div', 'footer-links'), link(tr(ui.top), '#home'), link(tr(ui.play), playUrl));
     footer.replaceChildren(append(el('div', 'wrap footer-inner'), info, actions, el('p', 'footer-note', tr(c.footer.note))));
   }

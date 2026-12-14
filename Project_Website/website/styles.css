@@ -52,8 +52,8 @@ img { display: block; max-width: 100%; }
 }
 .hero-inner { min-height: min(690px, 83vh); min-height: min(690px, 83svh); display: flex; align-items: center; padding-block: clamp(4.8rem, 10vw, 8rem); }
 .hero-text { max-width: 660px; }
-.hero-kicker, .section-label { font: 750 .84rem/1.35 var(--body); letter-spacing: .15em; text-transform: uppercase; }
-.hero-kicker { color: #f0d5a3; }
+.section-label { font: 750 .84rem/1.35 var(--body); letter-spacing: .15em; text-transform: uppercase; }
+.hero-subtitle { max-width: 49ch; font-weight: 650; margin-bottom: .65rem; }
 .hero h1 { font: 650 clamp(3.55rem, 7.6vw, 7rem)/.94 var(--reading); letter-spacing: -.055em; text-wrap: initial; margin: .65rem 0 1.15rem; max-width: 9ch; }
 .hero h1.has-logo { max-width: 560px; }
 .hero h1 img { width: auto; max-height: 13rem; }
@@ -241,3 +241,10 @@ figcaption { margin: .45rem 0 0; color: #4a5d4d; font-size: .91rem; }
   .footer-links { margin-top: .45rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+[data-asset="gameLoop"], [data-asset="studyProcedure"] { margin: 1.25rem 0 0; }
+.future-directions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem 1.4rem; }
+.future-directions h5 { color: var(--green); font-size: 1rem; margin-bottom: .25rem; }
+.member-email { display: inline-block; overflow-wrap: anywhere; }
+.member-email span { margin-inline-end: .2rem; }
+.project-details dd { font: 650 1rem/1.4 var(--body); }
